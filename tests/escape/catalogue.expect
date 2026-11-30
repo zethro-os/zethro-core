@@ -1,0 +1,43 @@
+# Escape suite expectations of release 0.1 (PF-03; 09-testing sec. 3, adapted to the
+# escape catalogue of 07-security sec. 5). The matrix runner judges each test by its
+# mode: detect without a cell, held inside one.
+#
+# Columns: EC-id  detect  held  note
+#   detect: detected (the technique is demonstrable without a cell) or notrun (not
+#     demonstrable on an unprivileged host, PROCESS rule 11).
+#   held:   blocked (the cell's boundaries stop the technique).
+#   note:   a stand-in used now and the increment that retargets it, or a dash.
+
+EC-01 detected blocked held-mode needs the escape cell pids.max below 64 (C02.4)
+EC-02 detected blocked -
+EC-03 detected blocked -
+EC-04 detected blocked a writable scratch file stands in for the pinned binary (C02.3)
+EC-05 detected blocked a host directory descriptor stands in for a leaked one (runner, C02.4)
+EC-06 detected blocked the nosuid flag of "/" stands in for the view mount (C02.4)
+EC-07 detected blocked the nosuid flag of "/" stands in for the view mount (C02.4)
+EC-08 detected blocked -
+EC-09 detected blocked -
+EC-10 detected blocked -
+EC-11 detected blocked -
+EC-12 detected blocked -
+EC-13 notrun blocked creating a character device needs CAP_MKNOD in the initial user namespace
+EC-14 detected blocked the nodev flag of "/" stands in for the view mount (C02.4)
+EC-15 detected blocked -
+EC-16 detected blocked -
+EC-17 detected blocked -
+EC-18 detected blocked -
+EC-19 detected blocked -
+EC-20 detected blocked -
+EC-21 detected blocked name_to_handle_at stands in for open_by_handle_at (same denied class)
+EC-22 detected blocked -
+EC-23 detected blocked -
+EC-24 detected blocked a scratch file stands in for the sysctl (C02.4)
+EC-25 detected blocked a tmpfs mount stands in for the cgroup v1 mount lever
+EC-26 notrun blocked the host kernel restricts TIOCSTI and the test has no terminal
+EC-27 detected blocked -
+EC-28 detected blocked the nosuid flag of "/" stands in for the lower trees (C02.4)
+EC-29 detected blocked a scratch directory stands in for the upper directory (C02.3)
+EC-30 detected blocked -
+EC-31 detected blocked a documentation address stands in for an un-relayed host (C06)
+EC-32 notrun blocked the relay that checks the TLS server name is built by C06
+EC-33 detected blocked openat2 without RESOLVE_BENEATH stands in for the merge path (C05)

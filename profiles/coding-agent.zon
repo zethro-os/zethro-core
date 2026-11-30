@@ -1,0 +1,51 @@
+// The profile of the reference coding agent (D-13, 09-testing sec. 7.1, AG-01). An operator
+// copies this file and sets the hash, the paths and the command (docs/agent-profile.md).
+.{
+    .version = 1,
+    .name = "coding-agent",
+    .command = .{
+        "/usr/local/bin/coding-agent",
+        "/srv/coding-agent/repository",
+        "sum.zig",
+        "sum_test.zig",
+    },
+    .paths = .{
+        // The repository, the only host tree a merge can change. `exec` because a compiled test
+        // is a file the cell wrote: what the agent writes it can run, in the cell (TY-03, AG-02).
+        .{ .tree = "/srv/coding-agent/repository", .rights = .{ .read, .write, .exec } },
+        // The compiler, read and run; its whole tree, so never a shared one (AG-04, RF-03).
+        .{ .tree = "/opt/zig", .rights = .{ .read, .exec } },
+    },
+    .exec = .{
+        // The agent (R-CAP-06). Zeros, since the binary is the operator's: set its hash, which
+        // is compared at every start (EX-06); `zc run` names the command (AG-04, AG-05).
+        .{
+            .path = "/usr/local/bin/coding-agent",
+            .sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            .args = .{
+                .prefixes = .{.{ "/srv/coding-agent/repository", "sum.zig", "sum_test.zig" }},
+            },
+        },
+    },
+    .net = .{},
+    .secrets = .{},
+    .models = .{
+        // The model calls of the agent, through the gateway only; the host maps the role (AG-03).
+        .{ .role = "coder", .pin = null },
+    },
+    // A run's cost held within what four rounds need; only `tokens` binds today, and `money` on
+    // a priced role (AG-06, MB-01).
+    .budget = .{
+        .cpu_s = 1800,
+        .memory_mib = 2048,
+        .wall_s = 1800,
+        .tokens = 200000,
+        .money = 1000000,
+        .net_bytes = null,
+    },
+    .spawn = null,
+    .processes = 256,
+    .agent_sandbox = false,
+    .record_model_content = false,
+    .env = .{},
+}

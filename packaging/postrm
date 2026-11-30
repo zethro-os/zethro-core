@@ -1,0 +1,16 @@
+#!/bin/sh
+# Post-removal (11-packaging sec. 3): a removal leaves the state for a reinstall; a purge removes
+# it but never the ledger, its blobs or the host's keys, the seed included, so a reinstall starts
+# over the kept ledger (LS-05, LB-04, MS-04, LK-06). The users stay (Debian policy).
+set -e
+if [ -d /run/systemd/system ]; then systemctl --system daemon-reload >/dev/null || true; fi
+if [ "$1" = purge ]; then
+	deb-systemd-helper purge zcored.service run-zmodel.mount >/dev/null || true
+	rm -rf /var/lib/zmodel
+	rm -f /etc/zcore/zcored.env
+	rmdir /etc/zcore 2>/dev/null || true
+	if [ -d /var/lib/zcore ]; then
+		find /var/lib/zcore -mindepth 1 -maxdepth 1 ! -name ledger ! -name blobs ! -name keys \
+			-execdir rm -rf {} +
+	fi
+fi

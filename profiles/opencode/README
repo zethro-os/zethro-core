@@ -1,0 +1,10 @@
+OpenCode in a Zethro Core cell. Install OpenCode at /usr/local/bin/opencode, then copy
+opencode.json into the project and cell.zon beside it, not into it, where the agent can write:
+  cp /usr/share/zcore/profiles/opencode/opencode.json ~/project/; cp /usr/share/zcore/profiles/opencode/cell.zon ~/opencode.zon
+Set the project tree in ~/opencode.zon to ~/project as a full path, and run:
+  zc run --wall 1800 --profile ~/opencode.zon -- /usr/local/bin/opencode run --dir ~/project --auto 'task'
+With fill_hashes, the daemon hashes OpenCode and /opt/zig/zig at every request: a file replaced
+since is accepted at the next request. To refuse that, add .sha256 = "<hash>" to their entries.
+The other programs carry their sha256 in Zethro OS 1.0.2; on another system, check them.
+Models come from the host's /etc/zcore/models.zon, role coder, through the gateway; no network.
+Without the Zig compiler, remove the /opt/zig tree and its entry.

@@ -1,0 +1,28 @@
+# Format, lint and unit tests on a pull request and a push to main (09-testing MX-03,
+# sec. 8). The matrix needs the worker's file capabilities and delegated cgroups and runs on
+# the hosts, never here.
+# Zig is installed by checksum (STANDARD LG-01); the action is pinned by commit (SC-10).
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: C library headers for the translate-c bindings (OV-08), the package tools (BL-08)
+        run: sudo apt-get update && sudo apt-get install -y libseccomp-dev libcurl4-openssl-dev shellcheck binutils dpkg gzip
+      - name: Zig 0.17.0, verified before unpacking
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/zig.tar.xz" https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz
+          echo "1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c -
+          sudo mkdir -p /opt/zig
+          sudo tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C /opt/zig --strip-components=1
+      - name: zig build ci
+        run: /opt/zig/zig build ci

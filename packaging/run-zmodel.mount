@@ -1,0 +1,15 @@
+# /run/zmodel as a file system of its own (11-packaging sec. 2, 08-models MP-07): a server cell
+# makes sockets in its directory, so their number is bounded here and not in the host's /run.
+[Unit]
+Description=Zethro Core server cell sockets
+DefaultDependencies=no
+Before=local-fs.target
+
+[Mount]
+What=tmpfs
+Where=/run/zmodel
+Type=tmpfs
+Options=nr_inodes=4096,size=4M,mode=0710,uid=zcore,gid=zcore,nosuid,nodev,noexec
+
+[Install]
+WantedBy=local-fs.target

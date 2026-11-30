@@ -1,0 +1,18 @@
+zethro-core (0.9.0) unstable; urgency=medium
+
+  * Release 0.9.0: cells with capabilities and budgets, a signed ledger,
+    snapshots, network rules and secrets, a model gateway and local model
+    servers, sub-cells, and the reference coding agent profile.
+  * An exec is refused when the file it opens is at a granted path and its
+    bytes differ from the grant. A "#!" interpreter is not checked, nor a
+    file swapped during the check.
+  * Revoking a net capability stops the cell.
+
+ -- Geo <zethro.nest@gmail.com>  Wed, 25 Nov 2026 00:00:00 +0000
+
+zethro-core (0.0.0) unstable; urgency=medium
+
+  * Release 0.1 package: the daemon, worker, command, gateway and library, the
+    system users, the subordinate range, units installed disabled.
+
+ -- Geo <zethro.nest@gmail.com>  Tue, 03 Nov 2026 00:00:00 +0000

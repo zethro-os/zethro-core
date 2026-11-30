@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
+  "share": "disabled",
+  "tools": { "task": false },
+  "model": "zgw/coder",
+  "provider": {
+    "zgw": {
+      "name": "Zethro Core gateway",
+      "options": { "baseURL": "http://127.0.0.1:8740/v1" },
+      "models": {
+        "coder": { "name": "coder", "limit": { "context": 32768, "output": 4096 } }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+Zethro Core
+Copyright 2026 George Vasilache
+
+This product is licensed under the Apache License, Version 2.0 (see the LICENSE
+file). The copyright holder and owner of the project is George Vasilache.
+
+This product links dynamically against unmodified Debian 13 shared libraries and
+invokes unmodified Debian tools as subprocesses; each is listed with its licence
+in docs/dependencies.md. Those packages carry their own licences and are not
+modified, redistributed in source, or statically linked by this repository.

@@ -1,0 +1,45 @@
+// OpenCode in a cell (11-packaging PK-06). Copy this file beside the project, not into it, where
+// the agent could change it, and set the project tree below to the project's directory.
+.{
+    .version = 1,
+    .name = "opencode",
+    .command = .{ "/usr/local/bin/opencode", "run" },
+    .paths = .{
+        // The project: read, write to the cell's layer, and run what the agent builds there.
+        .{ .tree = "/srv/project", .rights = .{ .read, .write, .exec } },
+        // The Zig compiler's tree, read, for its library (11-packaging BL-04).
+        .{ .tree = "/opt/zig", .rights = .{.read} },
+    },
+    // The agent's program and the compiler are not of the OS release: the daemon hashes each at
+    // every request, and runs only those bytes (03-capabilities EX-07).
+    .fill_hashes = true,
+    .exec = .{
+        // The agent, as installed from its release archive.
+        .{ .path = "/usr/local/bin/opencode", .args = .any },
+        // The Zig compiler.
+        .{ .path = "/opt/zig/zig", .args = .any },
+        // The shell and tools the agent calls, each by its resolved path, a link being refused,
+        // with its hash in Zethro OS 1.0.2. /bin/sh resolves to /usr/bin/dash.
+        .{ .path = "/usr/bin/dash", .sha256 = "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7", .args = .any },
+        .{ .path = "/usr/bin/git", .sha256 = "356db14e102d68a1a37d8a1ac577dfd678d45d46e92f468bef8b7154e7bfdc60", .args = .any },
+        .{ .path = "/usr/bin/rg", .sha256 = "55f963c480771ef14d4400664433f63e36e16d41c56ab44410c9521f2736763a", .args = .any },
+        .{ .path = "/usr/bin/grep", .sha256 = "bd6686bf7a650a9717fd7e73fdb07dc63b70547a1da41bce093c56df937a66eb", .args = .any },
+        .{ .path = "/usr/bin/sed", .sha256 = "69ff7292c0d081bdf5866bc84dde96d5a14f4a7deafeb9483739be68c48ac2b3", .args = .any },
+        .{ .path = "/usr/bin/find", .sha256 = "91b75e72c495e68dd6aab198c2fd6c458fd51a2dc361045ee31f8e657417de26", .args = .any },
+        .{ .path = "/usr/bin/cat", .sha256 = "8a5c20c3400a4058a487cd806111cc5138ef4d0fbc6714ff67c9432e38c2705a", .args = .any },
+        .{ .path = "/usr/bin/ls", .sha256 = "833d6f9cf3ede2225d80eaa159ef78a141c92842a691179aec37d182cc808a5c", .args = .any },
+        .{ .path = "/usr/bin/mkdir", .sha256 = "bd3d9b36a1cc1c63b8dca7967003f4e5b0bb8556c87cbb7c1916aa358bf3f053", .args = .any },
+        .{ .path = "/usr/bin/cp", .sha256 = "5a3a8808bab81a67c6ac578670f5608595f1569948d4dc7d7d604c1d08d596d9", .args = .any },
+        .{ .path = "/usr/bin/mv", .sha256 = "7db4661c6397fe5fd5ba6837692aa5adb7dce1efc656369d7b08dfd6ece525a0", .args = .any },
+        .{ .path = "/usr/bin/rm", .sha256 = "c959a237e7b95d229eea44764b2246fcb61a95dc679a10ad0cc97ad84c2316c1", .args = .any },
+        .{ .path = "/usr/bin/diff", .sha256 = "ae8ef59bc4039e56ce184b6cd55e87526aceb72940e2c16a88113b2ae745613b", .args = .any },
+        .{ .path = "/usr/bin/python3.13", .sha256 = "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9", .args = .any },
+    },
+    // No network: the model calls go through the gateway, which the host maps to a model.
+    .models = .{
+        // The role opencode.json names, model zgw/coder.
+        .{ .role = "coder" },
+    },
+    // Tokens bind; wall time is that of `zc run --wall`.
+    .budget = .{ .tokens = 2000000, .wall_s = 1800 },
+}

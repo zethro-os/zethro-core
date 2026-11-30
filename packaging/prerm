@@ -1,0 +1,7 @@
+#!/bin/sh
+# Pre-removal (11-packaging sec. 3, US-02): stop the daemon, which kills every cell in its
+# delegated cgroup, and the server cells' socket file system. Neither is started by the package.
+set -e
+if [ -d /run/systemd/system ]; then
+	deb-systemd-invoke stop zcored.service run-zmodel.mount >/dev/null || true
+fi

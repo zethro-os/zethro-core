@@ -1,0 +1,30 @@
+#!/bin/sh
+# Post-install (11-packaging sec. 3): users, /run/zmodel (MP-07), the worker 0750 root:zcore with
+# its file capabilities (set after the owner, which clears them), the set-user-ID gateway and its
+# 0700 key directory (PK-05, MS-02), zcore's subordinate range (MS-01), the daemon's environment.
+# dpkg carries no such attribute or owner, so each install sets them. No unit starts (US-03).
+set -e
+systemd-sysusers /usr/lib/sysusers.d/zethro-core.conf
+# zcore starts the helpers, so it is the daemon's alone: its listed members move (11 sec. 3).
+for user in $(getent group zcore | cut -d: -f4 | tr ',' ' '); do
+    if id -u "$user" >/dev/null 2>&1; then gpasswd -a "$user" zcore-users >/dev/null; fi
+    gpasswd -d "$user" zcore >/dev/null
+done
+systemd-tmpfiles --create /usr/lib/tmpfiles.d/zethro-core.conf
+chown root:zcore /usr/libexec/zcore/zcore-worker
+chmod 0750 /usr/libexec/zcore/zcore-worker
+setcap cap_sys_admin,cap_setuid,cap_setgid+p /usr/libexec/zcore/zcore-worker
+chown zmodel:zcore /usr/sbin/zmodel
+chmod 4750 /usr/sbin/zmodel
+install -d -m 0700 -o zmodel -g zmodel /var/lib/zmodel /var/lib/zmodel/keys
+for f in /etc/subuid /etc/subgid; do [ -e "$f" ] || install -m 0644 /dev/null "$f"; done
+base=$(grep -h '^zcore:' /etc/subuid /etc/subgid | head -n 1 | cut -d: -f2)
+if [ -z "$base" ]; then range=$(zcored --subid-range); base=${range%-*}; else range="$base-$((base + 65535))"; fi
+[ -n "$base" ] || exit 1
+grep -q '^zcore:' /etc/subuid || usermod --add-subuids "$range" zcore
+grep -q '^zcore:' /etc/subgid || usermod --add-subgids "$range" zcore
+[ -d /etc/zcore ] || install -d -m 0755 /etc/zcore
+printf 'ZCORE_SUBID_BASE=%s\nZCORE_HOST_ID=%s\nZCORE_CLIENT_GID=%s\n' "$base" "$(id -u zcore)" \
+    "$(getent group zcore-users | cut -d: -f3)" > /etc/zcore/zcored.env
+chmod 0644 /etc/zcore/zcored.env # the helpers read it as zcore and zmodel, whatever the umask
+if [ -d /run/systemd/system ]; then systemctl --system daemon-reload >/dev/null || true; fi

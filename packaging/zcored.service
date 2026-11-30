@@ -1,0 +1,37 @@
+# The daemon's unit (11-packaging sec. 4). Installed disabled (US-03): the package enables and
+# starts nothing. /etc/zcore/zcored.env is written by the post-install script: the first
+# identifier of zcore's subordinate range (CB-06) and the uid of zcore (CB-07).
+[Unit]
+Description=Zethro Core daemon
+Documentation=man:zcored(8)
+Requires=run-zmodel.mount
+After=run-zmodel.mount network.target
+
+[Service]
+User=zcore
+Group=zcore
+# The daemon's socket and its directory are given to the group of the people who use zc, which
+# holds no helper (01-overview OV-05, OV-14).
+SupplementaryGroups=zcore-users
+# No core file of a process that holds the host seed or a secret (07-security SR-04).
+LimitCORE=0
+EnvironmentFile=/etc/zcore/zcored.env
+ExecStart=/usr/sbin/zcored --worker /usr/libexec/zcore/zcore-worker --cgroup-delegated --subid-base ${ZCORE_SUBID_BASE} --zcore-host-id ${ZCORE_HOST_ID} --client-gid ${ZCORE_CLIENT_GID}
+Delegate=yes
+# The cells' writable layers are mounted in this mount namespace and go with it (02-cells FV-09).
+PrivateMounts=yes
+LimitNOFILE=8192
+# A stop sends SIGTERM to the daemon alone, which ends the running cells with the cause stop:host,
+# seals its ledger and exits; after 10 s every process left in the unit is killed, the cells
+# included, and the next start ends those cells as after a crash (11-packaging US-04).
+KillMode=mixed
+TimeoutStopSec=10
+RuntimeDirectory=zcore
+RuntimeDirectoryMode=0750
+StateDirectory=zcore
+StateDirectoryMode=0700
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SETUID CAP_SETGID
+NoNewPrivileges=no
+
+[Install]
+WantedBy=multi-user.target

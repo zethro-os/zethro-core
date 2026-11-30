@@ -1,0 +1,58 @@
+.TH ZCORED 8 2026-11-26 "zethro-core" "Zethro Core"
+.SH NAME
+zcored \- daemon of the Zethro Core
+.SH SYNOPSIS
+.B zcored
+.B \-\-worker
+.I path
+.RI [ options ]
+.br
+.B zcored \-\-subid\-range
+.SH DESCRIPTION
+.B zcored
+runs each agent in a cell under the boundaries Linux offers, with its rights as
+capabilities, its actions in a signed ledger and its state in snapshots. It runs as user
+.B zcore
+and holds no capability; the worker
+.I /usr/libexec/zcore/zcore\-worker
+builds each cell. Group
+.B zcore
+is the daemon's alone. The people who use
+.BR zc (1)
+are in group
+.BR zcore\-users ,
+which owns the daemon socket and starts neither the worker nor the gateway. The unit
+.B zcored.service
+is installed disabled; started, it runs the daemon as zcore in the unit's own delegated
+cgroup. Stopping or restarting it ends every cell.
+.SH OPTIONS
+.TP
+.BI \-\-worker " path"
+The worker executable.
+.TP
+.BI \-\-sock " path"
+The daemon socket, by default /run/zcore/zcored.sock.
+.TP
+.BI \-\-subid\-base " n"
+The first identifier of the subordinate range of zcore.
+.TP
+.BI \-\-zcore\-host\-id " n"
+The host uid of zcore.
+.TP
+.BI \-\-client\-gid " n"
+The group the daemon socket and its directory are given to, that of zcore\-users. The unit
+passes it.
+.TP
+.BI \-\-state\-dir " path" ", \-\-ledger\-dir " path ", \-\-keys\-dir " path
+The state, ledger and key directories under /var/lib/zcore.
+.TP
+.B \-\-cgroup\-delegated
+Use the daemon's own delegated cgroup, from /proc/self/cgroup, as its tree (the unit passes it).
+.TP
+.B \-\-subid\-range
+Prints the subordinate range the package reserves for zcore, as FIRST\-LAST, and exits.
+.SH FILES
+/var/lib/zcore, /etc/zcore/zcored.env, /etc/zcore/models.zon
+.SH SEE ALSO
+.BR zc (1),
+.BR zmodel (8)

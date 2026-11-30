@@ -1,0 +1,6 @@
+# 11-packaging sec. 2: the one package holds the library too (PK-01, R-ARCH-02).
+zethro-core: package-name-doesnt-match-sonames libzcore1
+# The library is Zig code with no C library dependency of its own.
+zethro-core: shared-library-lacks-prerequisites [usr/lib/x86_64-linux-gnu/libzcore.so.1]
+# zc is a Zig executable with no C library; static by design (11-packaging BL-02).
+zethro-core: statically-linked-binary [usr/bin/zc]

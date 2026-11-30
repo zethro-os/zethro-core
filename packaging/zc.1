@@ -1,0 +1,143 @@
+.TH ZC 1 2026-11-25 "zethro-core" "Zethro Core"
+.SH NAME
+zc \- command of the Zethro Core
+.SH SYNOPSIS
+.B zc
+.RB [ \-\-json ]
+.RB [ \-\-sock
+.IR P ]
+.I command
+.RI [ arguments ]
+.SH DESCRIPTION
+.B zc
+talks to the daemon
+.BR zcored (8)
+over its socket, which members of group
+.B zcore\-users
+reach, and runs, inspects and controls cells. Every command takes
+.BR \-\-json ,
+which prints the result as one JSON object, or one object a line for
+.B ledger
+and for
+.B top
+when it keeps running, and
+.BR "\-\-sock P" ,
+the daemon's socket. CELL is a decimal id; SNAPSHOT and ID are snapshot identifiers of 64
+hex digits.
+.SH COMMANDS
+.TP
+.B run [\-\-wall S] [\-\-profile F] \-\- ARGV...
+Starts a cell and relays its output until it ends. The wall time is S seconds, 300 when
+not given.
+.TP
+.B ls
+Lists your cells as a tree, each with its state, cause and command.
+.TP
+.B grant CELL FILE
+Gives the running top-level cell the one secret capability FILE describes, a profile
+fragment, with the fd right. No other type is granted, and root cannot grant.
+.TP
+.B revoke CELL HANDLE
+Revokes a capability and its descendants.
+.TP
+.B ledger CELL [\-\-kind K] [\-\-seq\-min N] [\-\-seq\-max N] [\-\-ledger\-dir D [\-\-blobs\-dir D]]
+Prints ledger entries. With a ledger directory it reads a copied ledger's files and its
+blobs, not the daemon.
+.TP
+.B ledger verify CELL [\-\-head H]
+Verifies the host stream and the cell's stream and seals. With \-\-head it fails unless a
+seal of the host stream has the hash H, 64 hex digits, as ledger head printed it.
+.TP
+.B ledger verify \-\-ledger\-dir D [\-\-keys\-dir K] [\-\-head H]
+Verifies a copied ledger's files against the public keys in the file public of the
+directory K, a copy of the daemon's, by default /var/lib/zcore/keys. No key
+is taken from the ledger. Without \-\-ledger\-dir the daemon verifies with its own keys.
+.TP
+.B ledger head
+Prints the segment and the hash of the latest seal of the daemon's host stream. Keep it
+off the host: given back to ledger verify, it shows a ledger cut back to before it.
+.TP
+.B ledger head \-\-ledger\-dir D [\-\-keys\-dir K]
+Checks the host stream of a copied ledger and prints its latest seal.
+.TP
+.B ledger keys [\-\-keys\-dir D]
+Prints the host's public keys and identifier, from the daemon or from the exported keys
+in D.
+.TP
+.B replay \-\-from ID \-\-to ID CELL DEST [\-\-ledger\-dir D [\-\-blobs\-dir D]]
+Writes into the directory DEST the state of the snapshot of \-\-to, reached by replaying the
+ledger from the snapshot of \-\-from. DEST must exist.
+.B zc
+does not check that it is empty and overwrites a file of the same name there, so give an
+empty one.
+.TP
+.B recover CELL DEST [\-\-snapshot ID] [\-\-ledger\-dir D [\-\-blobs\-dir D]]
+Writes into the directory DEST the cell's last capture, or the snapshot ID that its stream
+names. DEST must exist.
+.B zc
+does not check that it is empty and overwrites a file of the same name there, so give an
+empty one.
+.TP
+.B snap CELL
+Takes a snapshot.
+.TP
+.B rollback CELL SNAPSHOT
+Rolls a cell back.
+.TP
+.B fork \-\-profile F [\-\-wall S] CELL SNAPSHOT
+Forks a sibling cell and relays its output as
+.B run
+does. The profile is required. It names the fork's command, has no network, secret, model
+or spawn capability, does not set fill_hashes, and has no path or exec entry wider than the
+source's. It may set memfd_exec only when it is, byte for byte, the profile the source was
+requested with; any other profile that sets it is refused, a narrower one too. Its strict
+marks, exec_rate and refused_rate are not compared with the source's.
+.TP
+.B diff CELL A B [\-\-ledger\-dir D [\-\-blobs\-dir D]]
+Lists the paths that differ between two points, A and B, each a snapshot identifier or the
+sequence number of a capture.
+.TP
+.B merge CELL [SNAPSHOT] [\-\-approve HASH]
+Shows the change set and its hash. It applies the changes when HASH is that hash, or its
+first 12 or more digits, or when those are typed at the terminal. A deletion is not
+applied; it is refused and reported. A hash that does not match applies nothing and exits 1.
+Before it applies, the merge keeps each host file it replaces and prints
+.B merge:
+and the hash of its entry.
+.TP
+.B merge CELL \-\-revert HASH [\-\-path P]
+Gives every path the merge whose entry is HASH changed its state before that merge, or only
+the path P as the list prints it. A path changed on the host since refuses the whole revert,
+which applies nothing, as does a later merge of a path that stands. A revert that was
+stopped completes when it is run again. It prints
+.B revert:
+and the hash of its entry, which is not a merge and cannot be reverted.
+.TP
+.B merge CELL \-\-list
+Lists the merges of the run, newest first: the hash of each entry, its number of paths, and
+whole, partly reverted or reverted, with the paths that still stand.
+.TP
+.B top [\-\-once]
+Shows the live tree with budgets and each cell's last entry. With
+.B \-\-once
+it prints it once. Otherwise it repeats every second until interrupted, redrawing the screen
+with token and money rates; with \-\-json it prints one object a line and no rates.
+.TP
+.B trace
+Prints the daemon's trace ring, for the daemon's user and root.
+.TP
+.B stop CELL
+Stops a cell and its subtree.
+.SH EXIT STATUS
+0 done, 1 refused or failed, 2 bad usage, 3 the daemon cannot be reached.
+.B merge
+exits 1 on a conflict or a refusal; it exits 0 when nothing is approved or a deletion is
+refused.
+.B run
+and
+.B fork
+exit as the cell's command did, with 128 plus the signal for a signalled command and 137
+for a spent budget.
+.SH SEE ALSO
+.BR zcored (8),
+.BR zmodel (8)

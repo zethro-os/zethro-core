@@ -1,0 +1,23 @@
+.TH ZMODEL 8 2026-11-03 "zethro-core" "Zethro Core"
+.SH NAME
+zmodel \- model gateway of the Zethro Core
+.SH DESCRIPTION
+.B zmodel
+is not started by hand. The daemon
+.BR zcored (8)
+starts one gateway for each cell that holds a model capability. It runs set\-user\-ID
+.BR zmodel ,
+reads the provider keys in /var/lib/zmodel/keys, which no cell and not the daemon can read,
+and forwards the cell's requests to the backend that /etc/zcore/models.zon maps its role to.
+Without that file every call is refused. It takes no path in its arguments, which are
+\-\-serve alone. It reads that file only when its owner is root or
+.B zmodel
+and neither its group nor others may write it, and a key only while the directory of the
+keys is owned by
+.B zmodel
+with no permission for its group or others.
+.SH FILES
+/etc/zcore/models.zon, /var/lib/zmodel/keys
+.SH SEE ALSO
+.BR zc (1),
+.BR zcored (8)

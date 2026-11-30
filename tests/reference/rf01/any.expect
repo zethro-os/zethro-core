@@ -1,0 +1,13 @@
+# RF-01 (09-testing AG-11): the ordered entries of a run the agent ended.
+entry cell.request
+entry cell.start
+entry exec
+entry model.call
+entry file.capture
+entry cell.end
+# A call the filter refused: the compiler's terminal-size ioctl, which it goes on without. The
+# entry's detail is hex, so this names the outcome, not the call (09-testing AG-11).
+deny sys.deny
+# The programs the agent started: the compiler, and the test it built (04-ledger LX-10).
+ran /opt/zig/zig
+ran /srv/coding-agent/repository/.zig-cache/
